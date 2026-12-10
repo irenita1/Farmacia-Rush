@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farmacia Rush</title>
+<meta name="claude:search" content="Juego de mostrador de farmacia por niveles: los clientes piden medicamentos por su nombre comercial y hay que elegir el principio activo o para qué sirve, y en el último nivel recomendar productos de parafarmacia. Tras cada respuesta se muestra una ficha para memorizar. Tiene selector de niveles, vidas, racha, récord y modo experta. Estilo verde menta y rosa, tipo quiz de repaso.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf7f1;--card:#fff;--ink:#1f3b34;--soft:#5d7d74;--mint:#2bb38a;--pink:#ff7aa8;--bad:#e0475b;--line:#cfe8dd;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12201c;--card:#1c2f29;--ink:#e6f5ef;--soft:#9cbcb2;--mint:#3fd0a4;--pink:#ff8fb7;--bad:#ff6b7d;--line:#2b443c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12201c;--card:#1c2f29;--ink:#e6f5ef;--soft:#9cbcb2;--mint:#3fd0a4;--pink:#ff8fb7;--bad:#ff6b7d;--line:#2b443c;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;display:flex;justify-content:center;align-items:center;padding:16px}
+.game{width:100%;max-width:460px;background:var(--card);border-radius:28px;padding:22px;border:3px solid var(--line)}
+.top{display:flex;justify-content:space-between;font-weight:600}
+.lvl{color:var(--soft);font-size:.95rem;margin-top:4px}
+.dots{display:flex;gap:5px;margin-top:8px}.dots i{flex:1;height:6px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--pink)}
+h1{margin:0 0 4px;font-size:2.1rem;color:var(--mint)}
+p{color:var(--soft);line-height:1.5}
+.client{font-size:4.2rem;text-align:center;margin:10px 0 4px}
+.bubble{background:var(--bg);border-radius:18px;padding:14px;text-align:center;font-size:1.2rem}
+.bubble b{color:var(--pink)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0}.bar div{height:100%;background:var(--mint)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-size:1rem;padding:13px 10px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--mint)}button:disabled{cursor:default;opacity:.55}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.ok{background:var(--mint);color:#fff;border-color:var(--mint);opacity:1}
+button.no{background:var(--bad);color:#fff;border-color:var(--bad);opacity:1}
+.big{width:100%;background:var(--pink);color:#fff;border:none;font-weight:600;font-size:1.15rem;margin-top:12px}
+.info{margin-top:14px;border-radius:18px;padding:14px;border:2px dashed var(--mint)}
+.info.bad{border-color:var(--bad)}
+.info h3{margin:0 0 6px}.info div{line-height:1.6}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="game">
+  <section id="start">
+    <h1>✚ Farmacia Rush</h1>
+    <p>Atiende a los clientes eligiendo el principio activo o para qué sirve cada medicamento. Supera 8 clientes para subir de nivel. Después de cada respuesta verás una ficha para memorizarla.</p>
+    <p id="best"></p>
+    <button class="big" id="play">Empezar desde el nivel 1</button>
+    <p>O elige directamente un nivel:</p>
+    <div class="opts" id="levels"></div>
+  </section>
+  <section id="intro" class="hide">
+    <p id="introN"></p><h1 id="introT"></h1><p id="introD"></p>
+    <button class="big" id="go">Empezar nivel</button>
+  </section>
+  <section id="game" class="hide">
+    <div class="top"><span id="lives"></span><span id="score"></span></div>
+    <div class="lvl" id="lvl"></div><div class="dots" id="dots"></div>
+    <div class="client" id="client"></div>
+    <div class="bubble" id="req"></div>
+    <div class="bar"><div id="timer"></div></div>
+    <div class="opts" id="opts"></div>
+    <div class="info hide" id="info"><h3 id="infoT"></h3><div id="infoB"></div><button class="big" id="next">Siguiente cliente</button></div>
+  </section>
+  <section id="over" class="hide">
+    <h1 id="overT">Cerrado</h1><p id="final"></p>
+    <button class="big" id="again">Repetir este nivel</button>
+    <button class="big" id="menu" style="background:var(--mint)">Elegir otro nivel</button>
+  </section>
+</main>
+<script>
+const LEVELS=[
+{t:"Dolor y fiebre",d:"Analgésicos y antiinflamatorios del día a día.",m:[["Gelocatil","Paracetamol","Dolor y fiebre"],["Nolotil","Metamizol","Dolor intenso y fiebre"],["Espidifen","Ibuprofeno","Dolor, fiebre e inflamación"],["Enantyum","Dexketoprofeno","Dolor agudo"],["Adiro","Ácido acetilsalicílico","Prevenir trombos (antiagregante)"],["Voltaren","Diclofenaco","Inflamación y dolor muscular"]]},
+{t:"Aparato digestivo",d:"Acidez, diarrea, estreñimiento y compañía.",m:[["Almax","Almagato","Acidez de estómago"],["Fortasec","Loperamida","Diarrea"],["Primperan","Metoclopramida","Náuseas y vómitos"],["Losec","Omeprazol","Proteger el estómago y úlceras"],["Dulcolaxo","Bisacodilo","Estreñimiento"],["Buscapina","Butilescopolamina","Espasmos y dolor cólico"]]},
+{t:"Sistema nervioso",d:"Ansiolíticos, antidepresivos e hipnóticos.",m:[["Orfidal","Lorazepam","Ansiedad e insomnio"],["Lexatin","Bromazepam","Ansiedad"],["Trankimazin","Alprazolam","Ansiedad y crisis de pánico"],["Valium","Diazepam","Ansiedad y espasmos musculares"],["Prozac","Fluoxetina","Depresión"],["Stilnox","Zolpidem","Insomnio"]]},
+{t:"Corazón, pulmón y más",d:"Anticoagulantes, tiroides, alergia, antibióticos…",m:[["Sintrom","Acenocumarol","Anticoagulante"],["Eutirox","Levotiroxina","Hipotiroidismo"],["Ventolin","Salbutamol","Asma (broncodilatador)"],["Zyrtec","Cetirizina","Alergia"],["Augmentine","Amoxicilina + clavulánico","Infecciones bacterianas"],["Seguril","Furosemida","Diurético (edemas, tensión)"],["Cardyl","Atorvastatina","Colesterol alto"]]},
+{t:"Parafarmacia",d:"Ahora te piden consejo: recomienda el producto adecuado.",p:1,m:[["Me he quemado con el sol en la playa","Aftersun con aloe vera","Calma e hidrata la piel tras la exposición solar"],["A mi hijo le han salido piojos","Loción pediculicida","Se aplica en el pelo y se pasa la lendrera"],["Tengo los ojos secos de tanto ordenador","Lágrimas artificiales","Lubrican el ojo; mejor monodosis sin conservantes"],["Mi bebé tiene la piel atópica","Crema emoliente","Restaura la barrera cutánea; aplicar a diario"],["Me voy de excursión y me comen los mosquitos","Repelente de insectos","Previene picaduras; mirar el principio (DEET, icaridina…)"],["Uso lentillas y se me acaba el líquido","Solución única para lentillas","Limpia, desinfecta y conserva"],["Me sangran las encías al cepillarme","Pasta dentífrica para encías","Si persiste, derivar al dentista"]]}
+];
+const FACES=["👵","👴","👩","👨","🧑","👩‍🦰","🧔","👱‍♀️","🧕","👨‍🦳"];
+const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],mix=a=>[...a].sort(()=>Math.random()-.5);
+const ALL=LEVELS.slice(0,4).flatMap((l,g)=>l.m.map(m=>({b:m[0],a:m[1],u:m[2],g})));
+const PER=8;let start0=0,lv,score,lives,streak,done,limit,left,tick,cur,locked,expert;
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function showBest(){const b=store("fr2");$("best").textContent=b?`Tu récord: ${b.s} clientes, nivel ${b.l}`:""}
+function view(id){["start","intro","game","over"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
+function hud(){
+  $("lives").textContent="❤️".repeat(lives)+"🤍".repeat(3-lives);
+  $("score").textContent=`${score} atendidos${streak>2?` · 🔥${streak}`:""}`;
+  $("lvl").textContent=expert?"Modo experta · todo mezclado":`Nivel ${lv+1} · ${LEVELS[lv].t}`;
+  $("dots").innerHTML=expert?"":Array.from({length:PER},(_,i)=>`<i class="${i<done?"on":""}"></i>`).join("");
+}
+function start(n=0){start0=n;lv=Math.min(n,LEVELS.length-1);score=0;lives=3;streak=0;expert=n>=LEVELS.length;intro()}
+function intro(){
+  done=0;limit=expert?6:11-lv;view("intro");
+  $("introN").textContent=expert?"¡Has superado todos los niveles!":`Nivel ${lv+1} de ${LEVELS.length}`;
+  $("introT").textContent=expert?"Modo experta":LEVELS[lv].t;
+  $("introD").textContent=expert?"Todo mezclado y más rápido. Aguanta lo que puedas.":LEVELS[lv].d;
+}
+function next(){
+  view("game");locked=false;$("info").classList.add("hide");
+  const para=!expert&&LEVELS[lv].p;let q,ans,pool,opts;
+  if(para){const m=pick(LEVELS[lv].m);cur={b:m[0],a:m[1],u:m[2],para:1};q=`«${m[0]}». ¿Qué me recomiendas?`;ans=m[1];pool=LEVELS[lv].m.map(x=>x[1])}
+  else{
+    const src=expert?ALL:ALL.filter(x=>x.g===lv);cur=pick(src);const use=Math.random()<.4;cur.use=use;
+    q=use?`¿Para qué sirve el <b>${cur.b}</b> que me han mandado?`:pick(["¿Me pone un <b>%</b>?","Vengo a por <b>%</b>","¿Tiene <b>%</b>?"]).replace("%",cur.b);
+    ans=use?cur.u:cur.a;pool=use?ALL.filter(x=>x.g!==cur.g).map(x=>x.u):ALL.map(x=>x.a);
+  }
+  cur.ans=ans;
+  opts=mix([ans,...mix([...new Set(pool)].filter(x=>x!==ans)).slice(0,3)]);
+  $("client").textContent=pick(FACES);$("req").innerHTML=q;
+  $("opts").innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o);$("opts").appendChild(b)});
+  hud();left=limit;clearInterval(tick);
+  tick=setInterval(()=>{left-=.1;$("timer").style.width=Math.max(0,left/limit*100)+"%";if(left<=0)answer(null,null)},100);
+}
+function answer(btn,o){
+  if(locked)return;locked=true;clearInterval(tick);
+  const good=o===cur.ans;
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(b.textContent===cur.ans)b.classList.add("ok")});
+  if(btn&&!good)btn.classList.add("no");
+  if(good){score++;streak++;done++}else{lives--;streak=0}
+  $("infoT").textContent=good?pick(["¡Correcto! 💊","¡Bien visto! ✨","¡Eso es! 🌸"]):(btn?"Uy, no era esa":"Se ha cansado de esperar ⏰");
+  $("infoB").innerHTML=cur.para?`<b>${cur.a}</b><br>${cur.u}`:`<b>${cur.b}</b> → ${cur.a}<br>Se usa para: ${cur.u}`;
+  $("info").classList.toggle("bad",!good);$("info").classList.remove("hide");
+  $("next").textContent=lives<=0?"Ver resultado":(!expert&&done>=PER?"¡Subir de nivel!":"Siguiente cliente");
+  hud();$("next").focus();
+}
+function proceed(){
+  if(lives<=0)return end();
+  if(!expert&&done>=PER){lives=Math.min(3,lives+1);if(++lv>=LEVELS.length)expert=true;return intro()}
+  next();
+}
+function end(){
+  const b=store("fr2")||{s:0,l:0},reach=expert?"experta":lv+1,rec=score>b.s;
+  if(rec)store("fr2",{s:score,l:reach});
+  $("final").textContent=`Has atendido a ${score} clientes y llegado al nivel ${reach}.${rec?" ¡Nuevo récord! 🎉":` Tu récord: ${b.s}.`}`;
+  view("over");
+}
+$("play").onclick=()=>start(0);$("again").onclick=()=>start(start0);$("menu").onclick=()=>{showBest();view("start")};
+$("levels").innerHTML=[...LEVELS.map((l,i)=>`${i+1}. ${l.t}`),"⭐ Modo experta"].map((t,i)=>`<button data-n="${i}">${t}</button>`).join("");
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b)start(+b.dataset.n)};$("go").onclick=next;$("next").onclick=proceed;showBest();
+</script>
+</body>
+</html>
