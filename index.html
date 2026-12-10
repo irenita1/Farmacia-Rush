@@ -4,677 +4,133 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#087f70">
-  <meta name="description" content="Juego educativo para aprender términos habituales de una oficina de farmacia.">
-  <title>Farmacia Rush</title>
+  <meta name="description" content="Juego educativo de términos de farmacia con fichas enlazadas a CIMA-AEMPS.">
+  <title>Farmacia Rush — Aprende jugando</title>
   <style>
-    :root {
-      --brand: #087f70;
-      --brand-strong: #06675c;
-      --brand-soft: #dff5ec;
-      --accent: #ec6994;
-      --accent-strong: #c94d78;
-      --ink: #15342f;
-      --muted: #60766f;
-      --surface: #ffffff;
-      --background: #edf7f3;
-      --line: #c8ded6;
-      --danger: #c83e4d;
-      --warning: #a96816;
-      --shadow: 0 18px 55px rgba(30, 92, 76, .16);
-      color-scheme: light;
-    }
-
-    [data-theme="dark"] {
-      --brand: #50cbb0;
-      --brand-strong: #79dabf;
-      --brand-soft: #173e35;
-      --accent: #ff91b4;
-      --accent-strong: #ffb0ca;
-      --ink: #edf9f5;
-      --muted: #b1c9c1;
-      --surface: #192e28;
-      --background: #10241f;
-      --line: #355248;
-      --danger: #ff7785;
-      --warning: #ffc16f;
-      --shadow: 0 18px 55px rgba(0, 0, 0, .28);
-      color-scheme: dark;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100dvh;
-      margin: 0;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-      display: grid;
-      place-items: center;
-      background:
-        radial-gradient(circle at 12% 12%, rgba(79, 183, 153, .12), transparent 28rem),
-        radial-gradient(circle at 88% 88%, rgba(236, 105, 148, .10), transparent 24rem),
-        var(--background);
-      color: var(--ink);
-      font-family: "Trebuchet MS", system-ui, sans-serif;
-    }
-
-    button { font: inherit; }
-
-    .app {
-      width: min(100%, 520px);
-      min-height: min(720px, calc(100dvh - 32px));
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      padding: 22px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .app::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 5px;
-      background: linear-gradient(90deg, var(--brand), var(--accent));
-    }
-
-    .hidden { display: none !important; }
-
-    .toolbar {
-      height: 36px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .icon-button {
-      min-width: 36px;
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .icon-button:hover { border-color: var(--brand); }
-
-    h1, h2, h3, p { margin-top: 0; }
-
-    h1 { margin-bottom: 8px; font-size: clamp(2rem, 9vw, 3rem); color: var(--brand); }
-    h2 { margin-bottom: 8px; }
-
-    p { color: var(--muted); line-height: 1.55; }
-
-    .eyebrow {
-      display: inline-block;
-      margin-bottom: 8px;
-      color: var(--brand);
-      font-size: .82rem;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-    }
-
-    .hero {
-      min-height: 150px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      border-radius: 22px;
-      background: linear-gradient(145deg, var(--brand-soft), var(--surface));
-      border: 1px solid var(--line);
-      margin: 12px 0 16px;
-    }
-
-    .hero-art { font-size: 82px; filter: drop-shadow(0 8px 8px rgba(30, 92, 76, .12)); }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
-    .stat {
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 9px 6px;
-      text-align: center;
-      background: var(--surface);
-    }
-
-    .stat strong { display: block; font-size: 1.15rem; color: var(--brand); }
-    .stat span { color: var(--muted); font-size: .78rem; }
-
-    .level-grid, .options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .level-grid { margin-top: 10px; }
-
-    .level-button, .option, .primary, .secondary {
-      min-height: 48px;
-      border: 2px solid var(--line);
-      border-radius: 15px;
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      transition: transform .12s ease, border-color .12s ease, background .12s ease;
-    }
-
-    .level-button { text-align: left; padding: 10px 12px; }
-    .level-button strong, .level-button small { display: block; }
-    .level-button small { margin-top: 3px; color: var(--muted); }
-
-    .level-button:hover, .option:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
-
-    .primary, .secondary { width: 100%; margin-top: 10px; font-weight: 800; }
-    .primary { border: 0; background: var(--accent); color: #fff; }
-    [data-theme="dark"] .primary { color: #3b0c1b; }
-    .secondary { border-color: var(--brand); color: var(--brand); }
-
-    .level-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
-    .level-heading h2 { margin: 0; }
-
-    .progress-track { height: 9px; overflow: hidden; border-radius: 99px; background: var(--line); margin: 12px 0; }
-    .progress-track > div { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--brand), var(--accent)); transition: width .25s ease; }
-
-    .timer-track { height: 7px; overflow: hidden; border-radius: 99px; background: var(--line); margin: 10px 0 14px; }
-    .timer-track > div { height: 100%; width: 100%; background: var(--brand); }
-
-    .avatar { min-height: 86px; display: grid; place-items: center; font-size: 68px; }
-
-    .question {
-      min-height: 82px;
-      display: grid;
-      place-items: center;
-      margin: 4px 0 12px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--brand-soft);
-      text-align: center;
-      font-size: 1.12rem;
-    }
-
-    .option { padding: 12px 8px; }
-    .option.correct { background: var(--brand); border-color: var(--brand); color: #fff; }
-    [data-theme="dark"] .option.correct { color: #10241f; }
-    .option.incorrect { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .option:disabled { cursor: default; }
-
-    .feedback {
-      margin-top: 12px;
-      border: 2px dashed var(--brand);
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    .feedback.error { border-color: var(--danger); }
-    .feedback h3 { margin-bottom: 6px; }
-    .feedback p { margin: 0; color: var(--ink); }
-
-    .badge { display: inline-flex; align-items: center; border-radius: 99px; padding: 5px 9px; background: var(--brand-soft); color: var(--brand); font-size: .78rem; font-weight: 800; }
-
-    .notice {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-left: 4px solid var(--warning);
-      border-radius: 8px;
-      background: var(--brand-soft);
-      font-size: .78rem;
-      color: var(--muted);
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-
-    @media (max-width: 420px) {
-      body { padding: 0; }
-      .app { min-height: 100dvh; border: 0; border-radius: 0; padding: 16px; }
-      .level-grid, .options { gap: 8px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { scroll-behavior: auto !important; transition: none !important; }
-    }
+    :root{--brand:#087f70;--brand-soft:#e2f5ee;--accent:#e96993;--ink:#173a33;--muted:#60776f;--surface:#fff;--bg:#edf7f3;--line:#cbded7;--danger:#bd3b4c;--warning:#8a5a17;--shadow:0 18px 55px rgba(30,92,76,.15);color-scheme:light}
+    [data-theme=dark]{--brand:#62d3b6;--brand-soft:#193d34;--accent:#ff94b5;--ink:#eff9f5;--muted:#b3c9c1;--surface:#192e28;--bg:#10241f;--line:#39554b;--danger:#ff7f8e;--warning:#ffd083;--shadow:0 18px 55px rgba(0,0,0,.3);color-scheme:dark}
+    *{box-sizing:border-box}body{min-height:100dvh;margin:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));display:grid;place-items:center;background:radial-gradient(circle at 12% 12%,rgba(79,183,153,.12),transparent 28rem),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit}.app{width:min(100%,560px);min-height:min(760px,calc(100dvh - 32px));padding:22px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--surface);box-shadow:var(--shadow)}.app:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--brand),var(--accent))}.hidden{display:none!important}.toolbar{height:40px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.toolbar-actions{display:flex;gap:7px}.badge{display:inline-flex;padding:5px 10px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:750;font-size:.78rem}.icon-button,.small-button{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}.icon-button:hover,.small-button:hover{border-color:var(--brand)}h1{margin:0 0 8px;font-size:clamp(2rem,8vw,3rem);color:var(--brand)}h2{margin:0 0 8px}p{color:var(--muted);line-height:1.55}.eyebrow{display:block;margin-bottom:7px;color:var(--brand);font-size:.78rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.hero{min-height:118px;display:grid;place-items:center;margin:14px 0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,var(--brand-soft),var(--surface));font-size:64px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{padding:9px 5px;text-align:center;border:1px solid var(--line);border-radius:14px}.stat strong{display:block;color:var(--brand);font-size:1.1rem}.stat span{color:var(--muted);font-size:.76rem}.level-grid,.options,.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.level-grid{margin:10px 0}.level-button,.option,.primary,.secondary,.mode-button{min-height:46px;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .12s,border-color .12s}.level-button{text-align:left}.level-button strong,.level-button small{display:block}.level-button small{margin-top:3px;color:var(--muted)}.level-button:hover,.option:hover:not(:disabled),.mode-button:hover{border-color:var(--brand);transform:translateY(-1px)}.mode-button{text-align:left}.mode-button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}.primary,.secondary{width:100%;margin-top:10px;font-weight:800}.primary{border:0;background:var(--accent);color:#fff}.secondary{border-color:var(--brand);color:var(--brand)}.disclaimer{padding:10px 12px;border-left:4px solid var(--warning);border-radius:8px;background:var(--brand-soft);color:var(--muted);font-size:.78rem;line-height:1.5}.settings{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;color:var(--muted);font-size:.9rem}.level-heading{display:flex;justify-content:space-between;align-items:end;gap:8px}.progress{height:9px;margin:12px 0;overflow:hidden;border-radius:99px;background:var(--line)}.progress>div{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--accent));transition:width .2s}.timer{height:7px;margin:10px 0 14px;overflow:hidden;border-radius:99px;background:var(--line)}.timer>div{height:100%;width:100%;background:var(--brand)}.avatar{min-height:64px;display:grid;place-items:center;font-size:52px}.question{min-height:72px;display:grid;place-items:center;margin:4px 0 12px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--brand-soft);text-align:center;font-size:1.08rem;line-height:1.4}.option{min-height:55px;overflow-wrap:anywhere}.option.correct{background:var(--brand);border-color:var(--brand);color:#fff}.option.incorrect{background:var(--danger);border-color:var(--danger);color:#fff}.option:disabled{cursor:default}.game-actions{display:flex;gap:8px;margin-top:8px}.game-actions button{flex:1}.feedback{margin-top:12px;padding:14px;border:2px dashed var(--brand);border-radius:16px}.feedback.error{border-color:var(--danger)}.feedback h3{margin:0 0 7px}.feedback p{margin:4px 0;color:var(--ink)}.source-link{display:inline-block;margin-top:8px;color:var(--brand);font-weight:750}.cards{display:grid;gap:10px}.study-card{padding:13px;border:1px solid var(--line);border-radius:15px}.study-card h3{margin:0 0 5px}.study-card p{margin:5px 0}.study-card a{color:var(--brand);font-weight:750}.result-icon{font-size:64px;text-align:center;margin:16px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(max-width:430px){body{padding:0}.app{min-height:100dvh;border:0;border-radius:0;padding:17px}.level-grid,.options{gap:7px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
   <main class="app" aria-label="Farmacia Rush">
-    <div class="toolbar">
-      <span class="badge" id="homeBadge">Modo aprendizaje</span>
-      <div>
-        <button class="icon-button" id="soundButton" type="button" aria-label="Activar o silenciar sonidos" title="Sonido">🔊</button>
-        <button class="icon-button" id="themeButton" type="button" aria-label="Cambiar tema" title="Tema">🌙</button>
-      </div>
-    </div>
+    <header class="toolbar"><span class="badge" id="topBadge">Aprendizaje seguro</span><div class="toolbar-actions"><button class="icon-button" id="themeButton" type="button" aria-label="Cambiar a tema oscuro">🌙</button><button class="icon-button" id="soundButton" type="button" aria-label="Silenciar sonidos">🔊</button></div></header>
 
     <section id="menuView">
       <h1>✚ Farmacia Rush</h1>
-      <p>Aprende de forma divertida a relacionar nombres comerciales con principios activos y usos generales.</p>
-
-      <div class="hero" aria-hidden="true"><div class="hero-art">🧑‍⚕️💊</div></div>
-
-      <div class="stats">
-        <div class="stat"><strong id="bestScore">0</strong><span>mejor nivel</span></div>
-        <div class="stat"><strong id="bestStreak">0</strong><span>racha máxima</span></div>
-        <div class="stat"><strong id="gamesPlayed">0</strong><span>partidas</span></div>
-      </div>
-
-      <button class="primary" id="startButton" type="button">Comenzar nivel 1</button>
-      <p><strong>Elige un nivel</strong></p>
-      <div class="level-grid" id="levelGrid"></div>
-      <div class="notice">Contenido educativo básico. No sustituye asesoramiento farmacéutico ni médico y no incluye dosis ni recomendaciones de tratamiento.</div>
+      <p>Aprende conceptos de farmacia con retos cortos, fichas de estudio y fuentes oficiales de CIMA-AEMPS.</p>
+      <div class="hero" aria-hidden="true">🧑‍⚕️💊</div>
+      <div class="stats"><div class="stat"><strong id="recordLevel">0</strong><span>niveles superados</span></div><div class="stat"><strong id="recordStreak">0</strong><span>mejor racha</span></div><div class="stat"><strong id="recordGames">0</strong><span>partidas</span></div></div>
+      <h2>Elige cómo jugar</h2>
+      <div class="mode-grid"><button class="mode-button" id="campaignMode" type="button" aria-pressed="true"><strong>🗺️ Campaña</strong><br><small>4 capítulos · 40 aciertos</small></button><button class="mode-button" id="practiceMode" type="button" aria-pressed="false"><strong>🔁 Práctica libre</strong><br><small>20 preguntas · sin vidas</small></button></div>
+      <div class="settings"><span>Temporizador en campaña</span><button class="small-button" id="timerToggle" type="button" aria-pressed="true">Activado · 15 s</button></div>
+      <div id="chapterArea"><h2>Capítulos</h2><div class="level-grid" id="levelGrid"></div></div>
+      <button class="secondary" id="studyButton" type="button">📚 Abrir fichas de estudio</button>
+      <p class="disclaimer"><strong>Importante:</strong> juego educativo, no es una herramienta de diagnóstico ni de recomendación. Las fichas resumen información de presentaciones concretas; consulta siempre su prospecto/ficha técnica vigente y a profesionales sanitarios. No contiene dosis.</p>
     </section>
 
-    <section id="introView" class="hidden">
-      <span class="eyebrow" id="introEyebrow">Nivel</span>
-      <h2 id="introTitle"></h2>
-      <p id="introDescription"></p>
-      <div class="hero"><div class="hero-art" id="introIcon">💊</div></div>
-      <button class="primary" id="introStartButton" type="button">Comenzar turno</button>
-    </section>
+    <section id="introView" class="hidden"><span class="eyebrow" id="introEyebrow"></span><h2 id="introTitle"></h2><p id="introDescription"></p><div class="hero" id="introIcon">💊</div><p id="introGoal"></p><button class="primary" id="beginButton" type="button">Empezar turno</button><button class="secondary" id="introMenuButton" type="button">Volver</button></section>
 
     <section id="gameView" class="hidden">
-      <div class="level-heading">
-        <div>
-          <span class="eyebrow" id="levelLabel"></span>
-          <h2 id="levelTitle"></h2>
-        </div>
-        <div id="lives" aria-label="Vidas"></div>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><strong id="score">0</strong><span>aciertos</span></div>
-        <div class="stat"><strong id="streak">0</strong><span>racha</span></div>
-        <div class="stat"><strong id="progressCount">0/8</strong><span>clientes</span></div>
-      </div>
-
-      <div class="progress-track" aria-label="Progreso del nivel"><div id="progressBar"></div></div>
-      <div class="timer-track" aria-label="Tiempo restante"><div id="timerBar"></div></div>
-
-      <div class="avatar" id="avatar" aria-hidden="true">👩</div>
-      <div class="question" id="question"></div>
-      <div class="options" id="options"></div>
-
-      <div class="feedback hidden" id="feedback" aria-live="polative">
-        <h3 id="feedbackTitle"></h3>
-        <p id="feedbackText"></p>
-        <button class="primary" id="nextButton" type="button">Siguiente cliente</button>
-      </div>
+      <div class="level-heading"><div><span class="eyebrow" id="levelLabel"></span><h2 id="levelTitle"></h2></div><span class="badge" id="lives" aria-label="Vidas"></span></div>
+      <div class="stats"><div class="stat"><strong id="score">0</strong><span>aciertos</span></div><div class="stat"><strong id="streak">0</strong><span>racha</span></div><div class="stat"><strong id="progressCount">0/10</strong><span>progreso</span></div></div>
+      <div class="progress" aria-label="Progreso"><div id="progressBar"></div></div><div class="timer" id="timerTrack" aria-label="Tiempo restante"><div id="timerBar"></div></div>
+      <div class="avatar" id="avatar" aria-hidden="true">🧑</div><div class="question" id="question"></div><div class="options" id="options"></div>
+      <div class="game-actions"><button class="small-button" id="hintButton" type="button">💡 Pista (1)</button><button class="small-button" id="quitButton" type="button">Salir</button></div>
+      <div class="feedback hidden" id="feedback" aria-live="polite"><h3 id="feedbackTitle"></h3><p id="feedbackDetail"></p><p id="feedbackUse"></p><a class="source-link" id="feedbackSource" href="#" target="_blank" rel="noopener noreferrer">Consultar ficha técnica oficial en CIMA</a><button class="primary" id="nextButton" type="button">Siguiente pregunta</button></div>
+      <p class="disclaimer">Repaso formativo: una indicación depende del medicamento y presentación concretos. No uses el juego para decidir tratamientos.</p>
     </section>
 
-    <section id="resultView" class="hidden">
-      <span class="eyebrow">Resultado</span>
-      <h2 id="resultTitle">Nivel completado</h2>
-      <div class="hero"><div class="hero-art" id="resultIcon">🏆</div></div>
-      <p id="resultText"></p>
-      <div class="stats">
-        <div class="stat"><strong id="resultScore">0</strong><span>aciertos</span></div>
-        <div class="stat"><strong id="resultStreak">0</strong><span>racha</span></div>
-        <div class="stat"><strong id="resultAccuracy">0%</strong><span>precisión</span></div>
-      </div>
-      <button class="primary" id="retryButton" type="button">Repetir nivel</button>
-      <button class="secondary" id="menuButton" type="button">Volver al menú</button>
-    </section>
+    <section id="studyView" class="hidden"><span class="eyebrow">Biblioteca de aprendizaje</span><h2>Fichas con fuentes oficiales</h2><p>Consulta primero la ficha técnica de cada medicamento concreto. Los resúmenes sirven para repasar, no para tomar decisiones de salud.</p><div class="cards" id="studyCards"></div><button class="secondary" id="studyBackButton" type="button">Volver al menú</button></section>
+
+    <section id="resultView" class="hidden"><span class="eyebrow">Resumen de partida</span><h2 id="resultTitle"></h2><div class="result-icon" id="resultIcon">🏆</div><p id="resultText"></p><div class="stats"><div class="stat"><strong id="resultScore">0</strong><span>aciertos</span></div><div class="stat"><strong id="resultStreak">0</strong><span>mejor racha</span></div><div class="stat"><strong id="resultAccuracy">0%</strong><span>precisión</span></div></div><button class="primary" id="retryButton" type="button">Jugar otra vez</button><button class="secondary" id="resultMenuButton" type="button">Volver al menú</button></section>
   </main>
-
   <div class="sr-only" id="announcer" aria-live="assertive"></div>
 
   <script>
     "use strict";
 
-    const LEVELS = [
-      {
-        title: "Dolor y fiebre",
-        icon: "🌡️",
-        description: "Relaciona medicamentos habituales con principios activos y usos generales.",
-        time: 12,
-        cards: [
-          ["Gelocatil", "Paracetamol", "Alivio de dolor leve y fiebre"],
-          ["Espidifen", "Ibuprofeno", "Dolor, fiebre e inflamación leve"],
-          ["Voltaren", "Diclofenaco", "Dolor e inflamación local o general"],
-          ["Aspirina", "Ácido acetilsalicílico", "Dolor leve y fiebre"],
-          ["Nolotil", "Metamizol", "Dolor intenso y fiebre, bajo indicación profesional"]
-        ]
-      },
-      {
-        title: "Digestivo",
-        icon: "🫧",
-        description: "Aprende términos asociados a acidez, náuseas y alteraciones digestivas.",
-        time: 11,
-        cards: [
-          ["Almax", "Almagato", "Acidez de estómago"],
-          ["Fortasec", "Loperamida", "Control sintomático de diarrea"],
-          ["Primperan", "Metoclopramida", "Náuseas y vómitos, bajo indicación profesional"],
-          ["Gelusil", "Antiácido", "Alivio temporal de la acidez"],
-          ["Buscapina", "Hioscina", "Molestias digestivas por espasmo, bajo indicación profesional"]
-        ]
-      },
-      {
-        title: "Alergias y respiración",
-        icon: "🌿",
-        description: "Asocia síntomas habituales con principios activos de uso conocido.",
-        time: 10,
-        cards: [
-          ["Aerius", "Desloratadina", "Síntomas de alergia"],
-          ["Clarityne", "Loratadina", "Estornudos y picor por alergia"],
-          ["Ventolin", "Salbutamol", "Broncoespasmo bajo indicación profesional"],
-          ["Rhinocort", "Budesonida", "Congestión y alergia nasal, bajo indicación profesional"],
-          ["Aturgyl", "Xilometazolina", "Congestión nasal temporal"]
-        ]
-      },
-      {
-        title: "Parafarmacia",
-        icon: "🧴",
-        description: "Reconoce productos de higiene, cuidado y primeros auxilios básicos.",
-        time: 10,
-        cards: [
-          ["Quemadura solar leve", "Aftersun", "Calma e hidrata la piel tras la exposición solar"],
-          ["Piel seca", "Crema emoliente", "Mantiene la hidratación de la piel"],
-          ["Herida superficial limpia", "Clorhexidina", "Antiséptico para piel y heridas superficiales"],
-          ["Nariz congestionada", "Suero fisiológico", "Humedece y elimina secreciones nasales"],
-          ["Picadura leve", "Gel calmante", "Ayuda a aliviar una molestia local leve"]
-        ]
-      }
+    // Resúmenes educativos enlazados a fichas técnicas concretas de CIMA/AEMPS.
+    const CARDS = [
+      {name:"Paracetamol Normon 500 mg comprimidos EFG", active:"Paracetamol", category:"Dolor y fiebre", use:"Tratamiento sintomático del dolor leve o moderado y de estados febriles.", source:"https://cima.aemps.es/cima/dochtml/ft/70386/FT_70386.html"},
+      {name:"Ibuprofeno Normon 400 mg comprimidos recubiertos EFG", active:"Ibuprofeno", category:"Dolor y fiebre", use:"Tratamiento sintomático del dolor leve o moderado y de estados febriles.", source:"https://cima.aemps.es/cima/dochtml/ft/61661/FT_61661.html"},
+      {name:"Loratadina Cinfa 10 mg comprimidos EFG", active:"Loratadina", category:"Alergia", use:"Tratamiento sintomático de la rinitis alérgica y la urticaria idiopática crónica.", source:"https://cima.aemps.es/cima/dochtml/ft/63696/FT_63696.html"},
+      {name:"Cetirizina Cinfa 10 mg comprimidos recubiertos EFG", active:"Cetirizina", category:"Alergia", use:"Síntomas nasales y oculares de la rinitis alérgica y urticaria crónica idiopática.", source:"https://cima.aemps.es/cima/dochtml/ft/66673/FT_66673.html"},
+      {name:"Omeprazol Cinfa 20 mg cápsulas gastrorresistentes EFG", active:"Omeprazol", category:"Aparato digestivo", use:"La ficha contempla, entre otras, úlcera péptica y esofagitis por reflujo.", source:"https://cima.aemps.es/cima/dochtml/ft/69540/FT_69540.html"},
+      {name:"Amoxicilina Normon 500 mg cápsulas duras EFG", active:"Amoxicilina", category:"Antibióticos", use:"Tratamiento de ciertas infecciones bacterianas por microorganismos sensibles, según ficha técnica.", source:"https://cima.aemps.es/cima/dochtml/ft/67027/FT_67027.html"}
     ];
 
-    const FACES = ["👵", "👴", "👩", "👨", "🧑", "👩‍🦰", "🧔", "👱‍♀️", "🧕", "👨‍🦳"];
-    const MAX_QUESTIONS = 8;
-
-    const state = {
-      levelIndex: 0,
-      score: 0,
-      streak: 0,
-      maxStreak: 0,
-      progress: 0,
-      lives: 3,
-      answered: 0,
-      timeLimit: 12,
-      timeLeft: 12,
-      timer: null,
-      locked: false,
-      current: null,
-      sound: true
-    };
+    const CHAPTERS = [
+      {title:"Dolor y fiebre", icon:"🌡️", description:"Repasa la relación entre dos presentaciones concretas y sus principios activos o indicaciones resumidas.", cards:[0,1]},
+      {title:"Alergia", icon:"🌿", description:"Distingue principios activos de antihistamínicos y sus indicaciones resumidas en ficha técnica.", cards:[2,3]},
+      {title:"Aparato digestivo", icon:"🫧", description:"Conoce la presentación seleccionada y una parte de sus indicaciones autorizadas.", cards:[4]},
+      {title:"Antibióticos", icon:"🧫", description:"Reconoce el principio activo. Los antibióticos requieren evaluación y uso conforme a prescripción profesional.", cards:[5]}
+    ];
 
     const $ = id => document.getElementById(id);
+    const FACE = ["👵","👴","👩","👨","🧑","👩‍🦰","🧔","🧕"];
+    const state = {mode:"campaign", chapter:0, timed:true, sound:true, score:0, streak:0, bestStreak:0, progress:0, answered:0, lives:3, hints:1, timer:null, timeLeft:15, locked:false, current:null, deck:[], lastCard:-1, questionLimit:10};
 
-    function storeGet(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-      catch { return fallback; }
+    function readStore(key, fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback}catch{return fallback}}
+    function writeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+    function shuffle(list){const result=[...list];for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
+    function show(view){["menuView","introView","gameView","studyView","resultView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));window.scrollTo({top:0,behavior:"smooth"})}
+    function announce(text){$("announcer").textContent="";requestAnimationFrame(()=>$("announcer").textContent=text)}
+    function beep(ok){if(!state.sound)return;try{const audio=new(window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.type="sine";osc.frequency.value=ok?620:190;gain.gain.setValueAtTime(.05,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.12)}catch{}}
+
+    function renderMenu(){
+      const record=readStore("farmacia-rush-record",{level:0,streak:0,games:0});
+      $("recordLevel").textContent=record.level;$("recordStreak").textContent=record.streak;$("recordGames").textContent=record.games;
+      $("levelGrid").innerHTML=CHAPTERS.map((chapter,index)=>`<button class="level-button" type="button" data-chapter="${index}"><strong>${index+1}. ${chapter.title}</strong><small>${chapter.icon} · 10 aciertos para completar</small></button>`).join("");
     }
-
-    function storeSet(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-    }
-
-    function shuffle(items) {
-      const copy = [...items];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function show(view) {
-      ["menuView", "introView", "gameView", "resultView"].forEach(id => $(id).classList.toggle("hidden", id !== view));
-    }
-
-    function announce(message) {
-      $("announcer").textContent = "";
-      requestAnimationFrame(() => $("announcer").textContent = message);
-    }
-
-    function beep(frequency = 520, duration = 90) {
-      if (!state.sound) return;
-      try {
-        const context = new (window.AudioContext || window.webkitAudioContext)();
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.frequency.value = frequency;
-        oscillator.type = "sine";
-        gain.gain.setValueAtTime(.05, context.currentTime);
-        gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + duration / 1000);
-        oscillator.connect(gain).connect(context.destination);
-        oscillator.start();
-        oscillator.stop(context.currentTime + duration / 1000);
-      } catch {}
-    }
-
-    function renderMenu() {
-      const record = storeGet("fr-record", { level: 0, streak: 0, games: 0 });
-      $("bestScore").textContent = record.level;
-      $("bestStreak").textContent = record.streak;
-      $("gamesPlayed").textContent = record.games;
-
-      $("levelGrid").innerHTML = LEVELS.map((level, index) => `
-        <button class="level-button" type="button" data-level="${index}">
-          <strong>${index + 1}. ${level.title}</strong>
-          <small>${level.icon} ${level.cards.length} fichas</small>
-        </button>
-      `).join("");
-    }
-
-    function startLevel(index) {
-      clearInterval(state.timer);
-      state.levelIndex = index;
-      state.score = 0;
-      state.streak = 0;
-      state.maxStreak = 0;
-      state.progress = 0;
-      state.lives = 3;
-      state.answered = 0;
-
-      const level = LEVELS[index];
-      $("introEyebrow").textContent = `Nivel ${index + 1} de ${LEVELS.length}`;
-      $("introTitle").textContent = level.title;
-      $("introDescription").textContent = level.description;
-      $("introIcon").textContent = level.icon;
-      show("introView");
-    }
-
-    function beginGame() {
-      show("gameView");
-      $("levelLabel").textContent = `Nivel ${state.levelIndex + 1}`;
-      $("levelTitle").textContent = LEVELS[state.levelIndex].title;
-      nextQuestion();
-    }
-
-    function allCards() {
-      return LEVELS.flatMap(level => level.cards.map(card => ({
-        brand: card[0], active: card[1], use: card[2]
-      })));
-    }
-
-    function nextQuestion() {
-      if (state.lives <= 0) return showResults(false);
-
-      clearInterval(state.timer);
-      state.locked = false;
-      $("feedback").classList.add("hidden");
-      $("options").classList.remove("hidden");
-
-      const level = LEVELS[state.levelIndex];
-      const cards = level.cards.map(card => ({ brand: card[0], active: card[1], use: card[2] }));
-      const card = cards[Math.floor(Math.random() * cards.length)];
-      const askUse = Math.random() < .38;
-      const paraLevel = state.levelIndex === 3;
-
-      let answer;
-      let question;
-      let optionPool;
-
-      if (paraLevel || askUse) {
-        answer = paraLevel ? card.active : card.use;
-        question = paraLevel
-          ? `Una persona pide “${card.brand}”. ¿Qué recomendación necesita?`
-          : `¿Para qué se usa habitualmente <strong>${card.brand}</strong>?`;
-        optionPool = paraLevel
-          ? cards.map(item => item.active)
-          : allCards().map(item => item.use);
-      } else {
-        answer = card.active;
-        question = `¿Cuál es el principio activo de <strong>${card.brand}</strong>?`;
-        optionPool = allCards().map(item => item.active);
-      }
-
-      const distractors = shuffle([...new Set(optionPool.filter(value => value !== answer))]).slice(0, 3);
-      const options = shuffle([answer, ...distractors]);
-      state.current = { card, answer, askUse: paraLevel || askUse };
-
-      $("avatar").textContent = FACES[Math.floor(Math.random() * FACES.length)];
-      $("question").innerHTML = question;
-      $("options").innerHTML = options.map(option => `
-        <button class="option" type="button" data-answer="${option.replaceAll('"', '&quot;')}">${option}</button>
-      `).join("");
-
-      $("options").queryContentSelectorAll?.("");
-      [...$("options").children].forEach(button => {
-        button.addEventListener("click", () => answerQuestion(button, button.textContent));
+    function renderStudy(){
+      $("studyCards").innerHTML="";
+      CARDS.forEach(card=>{
+        const article=document.createElement("article");article.className="study-card";
+        const title=document.createElement("h3");title.textContent=card.name;
+        const active=document.createElement("p");active.textContent=`Principio activo: ${card.active}`;
+        const category=document.createElement("p");category.textContent=`Área: ${card.category}`;
+        const use=document.createElement("p");use.textContent=`Indicación resumida: ${card.use}`;
+        const link=document.createElement("a");link.href=card.source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir ficha técnica oficial en CIMA-AEMPS ↗";
+        article.append(title,active,category,use,link);$("studyCards").append(article);
       });
-
-      state.timeLimit = level.time;
-      state.timeLeft = state.timeLimit;
-      $("timerBar").style.width = "100%";
-      updateHud();
-
-      state.timer = setInterval(() => {
-        state.timeLeft -= .1;
-        const percent = Math.max(0, state.timeLeft / state.timeLimit * 100);
-        $("timerBar").style.width = `${percent}%`;
-        if (state.timeLeft <= 0) answerQuestion(null, null);
-      }, 100);
     }
+    function startChapter(index){clearInterval(state.timer);state.mode="campaign";state.chapter=index;state.score=0;state.streak=0;state.bestStreak=0;state.progress=0;state.answered=0;state.lives=3;state.hints=1;state.lastCard=-1;state.deck=[];const chapter=CHAPTERS[index];$("introEyebrow").textContent=`Capítulo ${index+1} de ${CHAPTERS.length}`;$("introTitle").textContent=chapter.title;$("introDescription").textContent=chapter.description;$("introIcon").textContent=chapter.icon;$("introGoal").textContent=`Objetivo: consigue 10 respuestas correctas. ${state.timed?"Cada pregunta tiene un máximo de 15 segundos.":"Sin límite de tiempo."}`;show("introView")}
+    function startPractice(){clearInterval(state.timer);state.mode="practice";state.chapter=-1;state.score=0;state.streak=0;state.bestStreak=0;state.progress=0;state.answered=0;state.lives=3;state.hints=1;state.lastCard=-1;state.deck=[];state.questionLimit=20;$("introEyebrow").textContent="Práctica libre";$("introTitle").textContent="Repaso mixto";$("introDescription").textContent="Practica con las seis fichas. Sin temporizador ni pérdida de vidas; revisa la fuente después de cada respuesta.";$("introIcon").textContent="🔁";$("introGoal").textContent="Objetivo: responde 20 preguntas y revisa las fichas al terminar.";show("introView")}
+    function makeDeck(){state.deck=shuffle(state.mode==="practice"?CARDS.map((_,i)=>i):CHAPTERS[state.chapter].cards);if(state.deck.length>1&&state.deck[0]===state.lastCard)[state.deck[0],state.deck[1]]=[state.deck[1],state.deck[0]]}
+    function chooseCard(){if(!state.deck.length)makeDeck();const index=state.deck.pop();state.lastCard=index;return CARDS[index]}
+    function beginGame(){show("gameView");$("levelLabel").textContent=state.mode==="practice"?"Práctica libre":`Capítulo ${state.chapter+1}`;$("levelTitle").textContent=state.mode==="practice"?"Repaso mixto":CHAPTERS[state.chapter].title;state.questionLimit=state.mode==="practice"?20:10;nextQuestion()}
 
-    function answerQuestion(button, selected) {
-      if (state.locked) return;
-      state.locked = true;
-      clearInterval(state.timer);
-      state.answered++;
-
-      const correct = selected === state.current.answer;
-      [...$("options").children].forEach(optionButton => {
-        optionButton.disabled = true;
-        if (optionButton.textContent === state.current.answer) optionButton.classList.add("correct");
-      });
-
-      if (button && !correct) button.classList.add("incorrect");
-
-      if (correct) {
-        state.score++;
-        state.streak++;
-        state.progress++;
-        state.maxStreak = Math.max(state.maxStreak, state.streak);
-        beep(620);
-      } else {
-        state.lives--;
-        state.streak = 0;
-        beep(180);
-      }
-
-      const card = state.current.card;
-      $("feedback").className = `feedback${correct ? "" : " error"}`;
-      $("feedbackTitle").textContent = correct ? "¡Correcto!" : (button ? "No era esa" : "Se acabó el tiempo");
-      $("feedbackText").innerHTML = `<strong>${card.brand}</strong> → ${card.active}<br>Uso general: ${card.use}`;
-      $("nextButton").textContent = state.lives <= 0
-        ? "Ver resultado"
-        : state.progress >= MAX_QUESTIONS
-          ? "Completar nivel"
-          : "Siguiente cliente";
-      updateHud();
-      $("nextButton").focus();
+    function nextQuestion(){
+      if(state.mode==="campaign"&&state.lives<=0)return finish(false);
+      if(state.progress>=state.questionLimit)return finish(true);
+      clearInterval(state.timer);state.locked=false;$("feedback").classList.add("hidden");$("options").classList.remove("hidden");
+      const card=chooseCard(),askUse=Math.random()<.45;state.current={card,answer:askUse?card.use:card.active,askUse};
+      $("avatar").textContent=FACE[Math.floor(Math.random()*FACE.length)];$("question").textContent=askUse?`¿Qué indicación general aparece en la ficha de «${card.name}»?`:`¿Cuál es el principio activo de «${card.name}»?`;
+      const pool=askUse?CARDS.map(item=>item.use):CARDS.map(item=>item.active);const answers=shuffle([card[askUse?"use":"active"],...shuffle([...new Set(pool.filter(value=>value!==state.current.answer))]).slice(0,3)]);
+      const options=$("options");options.replaceChildren();answers.forEach(value=>{const button=document.createElement("button");button.type="button";button.className="option";button.textContent=value;button.addEventListener("click",()=>answer(button,value));options.append(button)});
+      $("hintButton").disabled=state.hints<=0;$("hintButton").textContent=`💡 Pista (${state.hints})`;$("timerTrack").classList.toggle("hidden",state.mode==="practice"||!state.timed);state.timeLeft=15;$("timerBar").style.width="100%";updateHud();
+      if(state.mode==="campaign"&&state.timed){state.timer=setInterval(()=>{state.timeLeft-=.1;$("timerBar").style.width=`${Math.max(0,state.timeLeft/15*100)}%`;if(state.timeLeft<=0)answer(null,null)},100)}
     }
+    function answer(button,selected){if(state.locked)return;state.locked=true;clearInterval(state.timer);state.answered++;const correct=selected===state.current.answer;[...$("options").children].forEach(option=>{option.disabled=true;if(option.textContent===state.current.answer)option.classList.add("correct")});if(button&&!correct)button.classList.add("incorrect");if(correct){state.score++;state.streak++;state.progress++;state.bestStreak=Math.max(state.bestStreak,state.streak)}else{state.streak=0;if(state.mode==="campaign")state.lives--}beep(correct);
+      const card=state.current.card;$("feedback").className=`feedback${correct?"":" error"}`;$("feedbackTitle").textContent=correct?"¡Muy bien!":button?"Revisa la ficha":"Se acabó el tiempo";$("feedbackDetail").textContent=`${card.name} · Principio activo: ${card.active}.`;
+      $("feedbackUse").textContent=`Indicación resumida: ${card.use}`;const source=$("feedbackSource");source.href=card.source;source.textContent="Ver ficha técnica oficial en CIMA-AEMPS ↗";
+      $("nextButton").textContent=state.progress>=state.questionLimit?"Ver resultado":state.mode==="campaign"&&state.lives<=0?"Ver resultado":"Siguiente pregunta";updateHud();$("nextButton").focus();announce(correct?"Respuesta correcta":"Respuesta incorrecta. Consulta la explicación y la fuente oficial")}
+    function updateHud(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("progressCount").textContent=`${state.progress}/${state.questionLimit}`;$("progressBar").style.width=`${state.progress/state.questionLimit*100}%`;$ ("lives").textContent=state.mode==="practice"?"Sin vidas":"❤️".repeat(state.lives)+"🤍".repeat(3-state.lives);$("lives").setAttribute("aria-label",state.mode==="practice"?"Práctica sin vidas":`${state.lives} vidas restantes`)}
+    function useHint(){if(state.locked||state.hints<=0)return;const wrong=[...$("options").children].filter(button=>button.textContent!==state.current.answer&&!button.disabled);if(!wrong.length)return;wrong[0].disabled=true;wrong[0].textContent="Pista usada";state.hints--;$("hintButton").disabled=true;$("hintButton").textContent="💡 Pista usada";announce("Pista: se ha retirado una opción incorrecta")}
+    function proceed(){if(state.progress>=state.questionLimit)return finish(true);if(state.mode==="campaign"&&state.lives<=0)return finish(false);nextQuestion()}
+    function finish(completed){clearInterval(state.timer);const accuracy=state.answered?Math.round(state.score/state.answered*100):0;const record=readStore("farmacia-rush-record",{level:0,streak:0,games:0});record.games++;if(completed&&state.mode==="campaign")record.level=Math.max(record.level,state.chapter+1);record.streak=Math.max(record.streak,state.bestStreak);writeStore("farmacia-rush-record",record);$("resultTitle").textContent=completed?(state.mode==="practice"?"¡Práctica completada!":"¡Capítulo superado!"):"Turno terminado";$("resultIcon").textContent=completed?"🏆":"🌙";$("resultText").textContent=state.mode==="practice"?`Has repasado ${state.answered} preguntas. ¡Sigue consultando las fichas oficiales!`:completed?`Has conseguido 10 aciertos en «${CHAPTERS[state.chapter].title}».`:`Has conseguido ${state.score} aciertos antes de quedarte sin vidas.`;$("resultScore").textContent=state.score;$("resultStreak").textContent=state.bestStreak;$("resultAccuracy").textContent=`${accuracy}%`;show("resultView");$("retryButton").textContent=state.mode==="practice"?"Repetir práctica":"Repetir capítulo";renderMenu();announce($("resultTitle").textContent)}
 
-    function updateHud() {
-      $("score").textContent = state.score;
-      $("streak").textContent = state.streak;
-      $("progressCount").textContent = `${state.progress}/${MAX_QUESTIONS}`;
-      $("progressBar").style.width = `${state.progress / MAX_QUESTIONS * 100}%`;
-      $("lives").innerHTML = "❤️".repeat(state.lives) + "<span aria-hidden=\"true\">" + "🤍".repeat(3 - state.lives) + "</span>";
-      $("lives").setAttribute("aria-label", `${state.lives} vidas restantes`);
-    }
-
-    function proceed() {
-      if (state.lives <= 0) return showResults(false);
-      if (state.progress >= MAX_QUESTIONS) return showResults(true);
-      nextQuestion();
-    }
-
-    function showResults(completed) {
-      clearInterval(state.timer);
-      const record = storeGet("fr-record", { level: 0, streak: 0, games: 0 });
-      const accuracy = state.answered ? Math.round(state.score / state.answered * 100) : 0;
-
-      record.games++;
-      if (completed) record.level = Math.max(record.level, state.levelIndex + 1);
-      record.streak = Math.max(record.streak, state.maxStreak);
-      storeSet("fr-record", record);
-
-      $("resultTitle").textContent = completed ? "¡Nivel completado!" : "La farmacia ha cerrado";
-      $("resultIcon").textContent = completed ? "🏆" : "🌙";
-      $("resultText").textContent = completed
-        ? `Has atendido a ${state.score} clientes del nivel ${state.levelIndex + 1}.`
-        : `Te has quedado sin vidas después de atender a ${state.answered} casos.`;
-      $("resultScore").textContent = state.score;
-      $("resultStreak").textContent = state.maxStreak;
-      $("resultAccuracy").textContent = `${accuracy}%`;
-      show("resultView");
-      renderMenu();
-      announce($("resultTitle").textContent);
-    }
-
-    $("levelGrid").addEventListener("click", event => {
-      const button = event.target.closest("[data-level]");
-      if (button) startLevel(Number(button.dataset.level));
-    });
-
-    $("startButton").addEventListener("click", () => startLevel(0));
-    $("introStartButton").addEventListener("click", beginGame);
-    $("nextButton").addEventListener("click", proceed);
-    $("retryButton").addEventListener("click", () => startLevel(state.levelIndex));
-    $("menuButton").addEventListener("click", () => show("menuView"));
-
-    $("themeButton").addEventListener("click", () => {
-      const dark = document.documentElement.dataset.theme !== "dark";
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      $("themeButton").textContent = dark ? "☀️" : "🌙";
-      $("themeButton").setAttribute("aria-label", dark ? "Usar tema claro" : "Usar tema oscuro");
-      storeSet("fr-theme", dark ? "dark" : "light");
-    });
-
-    $("soundButton").addEventListener("click", () => {
-      state.sound = !state.sound;
-      $("soundButton").textContent = state.sound ? "🔊" : "🔇";
-      $("soundButton").setAttribute("aria-label", state.sound ? "Silenciar sonidos" : "Activar sonidos");
-    });
-
-    const savedTheme = storeGet("fr-theme", "light");
-    if (savedTheme === "dark") {
-      document.documentElement.dataset.theme = "dark";
-      $("themeButton").textContent = "☀️";
-    }
-
+    $("campaignMode").addEventListener("click",()=>{$("campaignMode").setAttribute("aria-pressed","true");$("practiceMode").setAttribute("aria-pressed","false");$("chapterArea").classList.remove("hidden");$("timerToggle").parentElement.classList.remove("hidden")});
+    $("practiceMode").addEventListener("click",()=>{$("practiceMode").setAttribute("aria-pressed","true");$("campaignMode").setAttribute("aria-pressed","false");$("chapterArea").classList.add("hidden");$("timerToggle").parentElement.classList.add("hidden");startPractice()});
+    $("levelGrid").addEventListener("click",event=>{const button=event.target.closest("[data-chapter]");if(button)startChapter(Number(button.dataset.chapter))});
+    $("beginButton").addEventListener("click",beginGame);$("nextButton").addEventListener("click",proceed);$("hintButton").addEventListener("click",useHint);$("quitButton").addEventListener("click",()=>finish(false));
+    $("introMenuButton").addEventListener("click",()=>show("menuView"));$("studyButton").addEventListener("click",()=>{renderStudy();show("studyView")});$("studyBackButton").addEventListener("click",()=>show("menuView"));$("resultMenuButton").addEventListener("click",()=>show("menuView"));
+    $("retryButton").addEventListener("click",()=>state.mode==="practice"?startPractice():startChapter(state.chapter));
+    $("timerToggle").addEventListener("click",()=>{state.timed=!state.timed;$("timerToggle").textContent=state.timed?"Activado · 15 s":"Desactivado";$("timerToggle").setAttribute("aria-pressed",String(state.timed))});
+    $("themeButton").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";$("themeButton").textContent=dark?"☀️":"🌙";$("themeButton").setAttribute("aria-label",dark?"Cambiar a tema claro":"Cambiar a tema oscuro");writeStore("farmacia-rush-theme",dark?"dark":"light")});
+    $("soundButton").addEventListener("click",()=>{state.sound=!state.sound;$("soundButton").textContent=state.sound?"🔊":"🔇";$("soundButton").setAttribute("aria-label",state.sound?"Silenciar sonidos":"Activar sonidos")});
+    if(readStore("farmacia-rush-theme","light")==="dark"){document.documentElement.dataset.theme="dark";$("themeButton").textContent="☀️";$("themeButton").setAttribute("aria-label","Cambiar a tema claro")}
     renderMenu();
   </script>
 </body>
